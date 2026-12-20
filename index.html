@@ -861,6 +861,22 @@ function wrapText(g,text,maxW){
  });
  flush();return out;
 }
+/* සිතියම් පොතේ අනුමැතිය දැක්වෙන කුඩා වාක්‍යය (පිටකවර, පටුන පිටුව, හිස් පිටුව සඳහා) */
+const BOOK_TAG='A Map Book Featuring Maps Approved by the Sri Lanka National History Hub.';
+function bookTag(c,yc,color){
+ const g=c.getContext('2d'),W=c.width,H=c.height,u=Math.min(W,H);
+ let fs=u*.024;g.font=`${fs}px ${FONT}`;
+ const mw=W*.8,w=g.measureText(BOOK_TAG).width;
+ if(w>mw){fs*=mw/w;g.font=`${fs}px ${FONT}`;}
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;g.fillText(BOOK_TAG,W/2,yc);
+}
+function blankCanvas(W,H){
+ const c=document.createElement('canvas');c.width=W;c.height=H;
+ const g=c.getContext('2d'),u=Math.min(W,H),m=u*.04;
+ g.fillStyle='#ffffff';g.fillRect(0,0,W,H);
+ bookTag(c,H-m-u*.035,'#4a6a82');
+ return c;
+}
 function coverCanvas(W,H,title,author,back){
  const c=document.createElement('canvas');c.width=W;c.height=H;
  const g=c.getContext('2d'),u=Math.min(W,H);
@@ -885,8 +901,9 @@ function coverCanvas(W,H,title,author,back){
  }
  /* පහළ GeoSketch ලකුණ */
  const lf=u*.06;g.font=`bold ${lf}px ${FONT}`;g.textAlign='left';
- const w1=g.measureText('Geo').width,w2=g.measureText('Sketch').width,x0=(W-w1-w2)/2,ly=H-m-lf*1.2;
+ const w1=g.measureText('Geo').width,w2=g.measureText('Sketch').width,x0=(W-w1-w2)/2,ly=H-m-lf*1.6;
  g.fillStyle='#ffffff';g.fillText('Geo',x0,ly);g.fillStyle='#1aa7ec';g.fillText('Sketch',x0+w1,ly);
+ bookTag(c,H-m-u*.035,'#bfe6fa');
  return c;
 }
 
@@ -913,7 +930,7 @@ function tocCanvas(W,H,title,author,items,t){
   wrapText(g,author,W*.7).forEach(l=>{g.fillText(l,W/2,y+f2*.4);y+=f2*1.4;});y+=f2*.4;}
  y+=u*.015;g.fillStyle='#1aa7ec';g.fillRect(W/2-u*.12,y,u*.24,u/160);y+=u*.045;
  const f3=u*.036;g.font=`bold ${f3}px ${FONT}`;g.fillStyle='#1aa7ec';g.fillText(t.bktoc,W/2,y);y+=f3*1.5;
- const bottom=H-m-u*.11,n=Math.max(items.length,1),lh=Math.min(u*.05,(bottom-y)/n),fs=lh*.6,
+ const bottom=H-m-u*.135,n=Math.max(items.length,1),lh=Math.min(u*.05,(bottom-y)/n),fs=lh*.6,
   x0=m+u*.05,x1=W-m-u*.05,nx=x0+fs*2.4;
  g.textAlign='left';g.font=`${fs}px ${FONT}`;
  items.forEach((it,i)=>{
@@ -929,8 +946,9 @@ function tocCanvas(W,H,title,author,items,t){
  });
  /* පහළ GeoSketch ලකුණ */
  const lf=u*.05;g.font=`bold ${lf}px ${FONT}`;g.textAlign='left';g.textBaseline='middle';
- const w1=g.measureText('Geo').width,w2=g.measureText('Sketch').width,lx=(W-w1-w2)/2,ly=H-m-lf*1.1;
+ const w1=g.measureText('Geo').width,w2=g.measureText('Sketch').width,lx=(W-w1-w2)/2,ly=H-m-lf*1.9;
  g.fillStyle='#0d2b45';g.fillText('Geo',lx,ly);g.fillStyle='#1aa7ec';g.fillText('Sketch',lx+w1,ly);
+ bookTag(c,H-m-u*.035,'#4a6a82');
  pageNum(c,2);
  return c;
 }
@@ -987,7 +1005,7 @@ async function exportBook(){
    await new Promise(r=>setTimeout(r,0));
   }
   const land=size[0]>size[1],pw=land?841.89:595.28,ph=land?595.28:841.89;
-  const blank={jpg:null,pw,ph},ttl=$('bkTi').value.trim(),au=$('bkAu').value.trim();
+  const bc=blankCanvas(size[0],size[1]),blank={jpg:jpgBytes(bc),iw:bc.width,ih:bc.height,pw,ph},ttl=$('bkTi').value.trim(),au=$('bkAu').value.trim();
   const cover=b=>{const c=coverCanvas(size[0],size[1],ttl,au,b);return{jpg:jpgBytes(c),iw:c.width,ih:c.height,pw,ph};};
   const tocItems=book.map((p,i)=>({t:p.title||p.mapName,page:i+3}));
    const tc=tocCanvas(size[0],size[1],ttl,au,tocItems,T[saved.lang]);
