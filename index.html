@@ -1345,6 +1345,23 @@ insBtn.onclick=async e=>{
  }catch(err){console.error(err);alert('PDF error: '+(err&&err.message||err));}
  finally{insBtn.disabled=false;}
 };
+
+/* හිස් සිතියම් බොත්තම් */
+const mkBtn=(id,text,color,fn)=>{
+ const b=document.createElement('button');b.type='button';b.id=id;b.textContent=text;b.style.background=color;
+ b.onclick=e=>{e.stopPropagation();closeAll();fn();};return b;};
+const emptyBtn=mkBtn('emb','⬇ Download Empty map','#1b9a55',()=>{
+ if(!img||!L)return;
+ const c=document.createElement('canvas');
+ render(c,img,L,[],{grid:$('exg').checked,footer:footerText()});
+ exportPDF(c,'GeoSketch-Empty-'+cur.k,L.land);
+});
+const openDrive=url=>window.open(url,'_blank','noopener');
+const examBtn=mkBtn('exmb','📝 Empty Map for Exam','#8a5a00',
+ ()=>openDrive('https://drive.google.com/drive/folders/1xVu8aesTF-wj5JkniIbo6oHyRUuL9ejh?usp=sharing'));
+const flexBtn=mkBtn('flxb','🖨 Large map for Flex Print','#a02c6b',
+ ()=>openDrive('https://drive.google.com/drive/folders/1zdbqr_gTJiebbcAdEF8ustPmaC8DSy6R?usp=sharing'));
+insBtn.after(emptyBtn,examBtn,flexBtn);
 })();</script>
 </body>
 </html>
