@@ -1324,6 +1324,27 @@ const HELP={si:'1 කවරය, 2 හිස්, 3 පටුන, 4 සිට උ�
  en:'1 cover, 2 blank, 3 contents, instructions from page 4. Maps start on an odd page. Blank pages are added as needed.'};
 Object.keys(HELP).forEach(k=>{T[k].bkhelp=HELP[k];HOW[k][10][2]=HELP[k];});
 applyUI();
+
+/* උපදෙස් පත්‍රිකාව පමණක් PDF ලෙස */
+const insBtn=document.createElement('button');
+insBtn.type='button';insBtn.id='insb';insBtn.style.background='#0f7c86';
+const INSL={si:'📄 උපදෙස් PDF',ta:'📄 அறிவுறுத்தல் PDF',en:'📄 Guide PDF'};
+insBtn.textContent=INSL[lang];
+$('bkb').after(insBtn);
+const prevUpdate=updateBk;
+updateBk=function(){prevUpdate();insBtn.textContent=INSL[lang];};
+insBtn.onclick=async e=>{
+ e.stopPropagation();closeAll();insBtn.disabled=true;
+ try{
+  await fontReady();
+  await document.fonts.load("bold 36px 'Noto Sans Sinhala'",'සිතියම');
+  const pages=paginate(false).map((c,i)=>{pageNum(c,i+1);return{jpg:jpgBytes(c),iw:c.width,ih:c.height,pw:595.28,ph:841.89};});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(buildPDF(pages));a.download='GeoSketch-Upadesa.pdf';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+ }catch(err){console.error(err);alert('PDF error: '+(err&&err.message||err));}
+ finally{insBtn.disabled=false;}
+};
 })();</script>
 </body>
 </html>
